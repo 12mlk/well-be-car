@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>車選択サイト</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 画像表示エリア (40%) */
+        .image-section {
+            flex: 4;
+            position: relative;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .car-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .nav-button:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-button:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .prev-btn {
+            left: 10px;
+        }
+
+        .next-btn {
+            right: 10px;
+        }
+
+        .car-counter {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* 説明文エリア (40%) */
+        .description-section {
+            flex: 4;
+            padding: 20px;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .description-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .description-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+            text-align: justify;
+        }
+
+        .loading-text {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        /* 決定ボタンエリア (20%) */
+        .decision-section {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            padding: 20px;
+        }
+
+        .decision-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .decision-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .decision-btn:active {
+            transform: translateY(0);
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .description-section {
+                padding: 15px;
+            }
+            
+            .description-title {
+                font-size: 20px;
+            }
+            
+            .description-text {
+                font-size: 15px;
+            }
+            
+            .nav-button {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .description-text {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 画像表示エリア -->
+        <div class="image-section">
+            <button class="nav-button prev-btn" onclick="previousCar()">‹</button>
+            <img id="carImage" class="car-image" src="" alt="車の画像" />
+            <button class="nav-button next-btn" onclick="nextCar()">›</button>
+            <div class="car-counter">
+                <span id="carCounter">1 / 1</span>
+            </div>
+        </div>
+
+        <!-- 説明文エリア -->
+        <div class="description-section">
+            <div class="description-title" id="carTitle">車両情報</div>
+            <div class="description-text" id="carDescription">
+                <div class="loading-text">説明文を読み込み中...</div>
+            </div>
+        </div>
+
+        <!-- 決定ボタンエリア -->
+        <div class="decision-section">
+            <button class="decision-btn" onclick="decideCar()">この車に決定</button>
+        </div>
+    </div>
+
+    <script>
+        // 車のデータ
+        const cars = [
+            { image: 'car/sedan.jpg', name: 'sedan' },
+            { image: 'car/suv.jpg', name: 'suv' },
+            { image: 'car/hatchback.jpg', name: 'hatchback' },
+            { image: 'car/coupe.jpg', name: 'coupe' },
+            { image: 'car/wagon.jpg', name: 'wagon' }
+        ];
+
+        let currentCarIndex = 0;
+
+        // サンプル画像を動的に生成（実際の環境では実際の画像を使用）
+        function createSampleImage(carType) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 400;
+            canvas.height = 250;
+            const ctx = canvas.getContext('2d');
+            
+            // グラデーション背景
+            const gradient = ctx.createLinearGradient(0, 0, 400, 250);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 400, 250);
+            
+            // 車の形を簡単に描画
+            ctx.fillStyle = '#333';
+            ctx.fillRect(50, 120, 300, 80);
+            ctx.fillRect(100, 80, 200, 40);
+            
+            // ホイール
+            ctx.fillStyle = '#222';
+            ctx.beginPath();
+            ctx.arc(120, 200, 25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(280, 200, 25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 車種名
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(carType.toUpperCase(), 200, 50);
+            
+            return canvas.toDataURL();
+        }
+
+        // サンプル説明文
+        const sampleDescriptions = {
+            sedan: "スタイリッシュなセダンです。都市部での運転に最適で、燃費性能も優秀です。快適な乗り心地と上品なデザインが特徴的です。ビジネスシーンからプライベートまで幅広くお使いいただけます。",
+            suv: "力強いSUVです。アウトドアや長距離ドライブに最適で、広々とした車内空間が魅力です。悪路走破性も高く、どんな道でも安心して運転できます。家族でのお出かけにぴったりです。",
+            hatchback: "コンパクトなハッチバックです。小回りが利き、街乗りに最適です。燃費が良く、維持費も抑えられます。若い方や初心者の方にもおすすめの車両です。",
+            coupe: "スポーティなクーペです。洗練されたデザインと優れた走行性能が魅力です。ドライビングの楽しさを存分に味わえる一台です。特別な日のドライブにいかがでしょうか。",
+            wagon: "実用的なワゴンです。大容量の荷室と快適な乗り心地を両立しています。家族の荷物もたっぷり積めて、長距離移動も楽々です。アクティブなライフスタイルをサポートします。"
+        };
+
+        // 初期化
+        function init() {
+            updateCarDisplay();
+            loadDescription();
+        }
+
+        // 車の表示を更新
+        function updateCarDisplay() {
+            const car = cars[currentCarIndex];
+            const carImage = document.getElementById('carImage');
+            const carCounter = document.getElementById('carCounter');
+            const carTitle = document.getElementById('carTitle');
+            
+            // サンプル画像を設定（実際の環境では car.image を使用）
+            carImage.src = createSampleImage(car.name);
+            carImage.alt = `${car.name}の画像`;
+            
+            carCounter.textContent = `${currentCarIndex + 1} / ${cars.length}`;
+            carTitle.textContent = car.name.charAt(0).toUpperCase() + car.name.slice(1);
+        }
+
+        // 説明文を読み込み
+        function loadDescription() {
+            const car = cars[currentCarIndex];
+            const descriptionElement = document.getElementById('carDescription');
+            
+            // 実際の環境では以下のようにファイルを読み込み
+            // fetch(`description/${car.name}.txt`)
+            //     .then(response => response.text())
+            //     .then(text => {
+            //         descriptionElement.textContent = text;
+            //     })
+            //     .catch(error => {
+            //         descriptionElement.innerHTML = '<div class="loading-text">説明文の読み込みに失敗しました。</div>';
+            //     });
+            
+            // デモ用にサンプル説明文を使用
+            setTimeout(() => {
+                descriptionElement.textContent = sampleDescriptions[car.name] || '説明文が見つかりません。';
+            }, 500);
+        }
+
+        // 次の車へ
+        function nextCar() {
+            currentCarIndex = (currentCarIndex + 1) % cars.length;
+            updateCarDisplay();
+            loadDescription();
+        }
+
+        // 前の車へ
+        function previousCar() {
+            currentCarIndex = (currentCarIndex - 1 + cars.length) % cars.length;
+            updateCarDisplay();
+            loadDescription();
+        }
+
+        // 車を決定
+        function decideCar() {
+            const car = cars[currentCarIndex];
+            if (confirm(`${car.name}を選択しますか？`)) {
+                window.location.href = 'https://www.google.com';
+            }
+        }
+
+        // キーボード操作対応
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                previousCar();
+            } else if (event.key === 'ArrowRight') {
+                nextCar();
+            } else if (event.key === 'Enter') {
+                decideCar();
+            }
+        });
+
+        // タッチ操作対応
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', function(event) {
+            touchStartX = event.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', function(event) {
+            touchEndX = event.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    nextCar(); // 左スワイプで次へ
+                } else {
+                    previousCar(); // 右スワイプで前へ
+                }
+            }
+        }
+
+        // ページ読み込み時に初期化
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
